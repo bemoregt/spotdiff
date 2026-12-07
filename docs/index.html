@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpotDiff — 사진 한 장으로 틀린그림찾기 만들기</title>
+<meta name="description" content="가족사진 한 장을 넣으면 틀린그림찾기 퍼즐을 자동으로 만들어 주는 아주 작은 macOS 앱. 모든 처리는 Mac 안에서만.">
+<meta property="og:title" content="SpotDiff — 사진 한 장으로 틀린그림찾기 만들기">
+<meta property="og:description" content="가족사진 한 장을 넣으면 틀린그림찾기 퍼즐을 자동으로 만들어 주는 아주 작은 macOS 앱.">
+<meta property="og:image" content="https://bemoregt.github.io/spotdiff/assets/screenshot.jpg">
+<link rel="icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #120f0f;
+    --panel: #1b1716;
+    --border: #3a2e2b;
+    --text: #f6f1ef;
+    --text-dim: #bfb3ae;
+    --accent: #f97a5e;
+    --accent-soft: #ffb59c;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.7;
+  }
+  h1, h2 { font-family: "IBM Plex Sans KR", -apple-system, sans-serif; text-wrap: balance; }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero { padding: 88px 0 56px; text-align: center; }
+  .icon {
+    width: 112px; height: 112px;
+    margin-bottom: 20px;
+    filter: drop-shadow(0 12px 28px rgba(249,122,94,0.35));
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-weight: 700;
+    margin: 0 0 16px;
+    letter-spacing: -0.01em;
+  }
+  .tagline {
+    color: var(--text-dim);
+    font-size: 1.15rem;
+    max-width: 600px;
+    margin: 0 auto 36px;
+  }
+
+  .install {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px 14px 20px;
+    max-width: 100%;
+  }
+  .install code {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.98rem;
+    color: var(--accent-soft);
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+  .install button {
+    flex-shrink: 0;
+    background: var(--accent);
+    color: #2a0c05;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .install button:hover { background: var(--accent-soft); }
+  .alt-install { color: var(--text-dim); font-size: 0.9rem; margin-top: 14px; }
+  .alt-install code { color: var(--text-dim); }
+
+  section { padding: 40px 0; }
+  .screenshot {
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+  .caption { color: var(--text-dim); font-size: 0.9rem; text-align: center; margin-top: 12px; }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin-top: 28px;
+  }
+  .feature {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+  .feature h3 { margin: 0 0 8px; font-size: 1.05rem; }
+  .feature p { margin: 0; color: var(--text-dim); font-size: 0.95rem; }
+
+  .kinds { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px; }
+  .kind {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 0.95rem;
+  }
+
+  h2 { font-size: 1.5rem; margin-bottom: 4px; }
+  .section-sub { color: var(--text-dim); margin-top: 0; margin-bottom: 24px; }
+
+  footer {
+    padding: 48px 0 72px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+  footer a { color: var(--accent-soft); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <img class="icon" src="assets/icon.png" alt="SpotDiff 아이콘">
+    <h1>가족사진 한 장으로<br>틀린그림찾기를 만듭니다</h1>
+    <p class="tagline">
+      사진을 끌어다 놓으면 눈에 띄는 물체를 스스로 골라 지우고, 옮기고, 색을 바꿔
+      나만의 틀린그림찾기 퍼즐을 만들어 주는 아주 작은 macOS 앱.
+    </p>
+
+    <div class="install">
+      <code id="cmd">brew install --cask bemoregt/tap/spotdiff</code>
+      <button onclick="copyCmd(event)">복사</button>
+    </div>
+    <p class="alt-install">
+      설치 후 Applications 폴더의 아이콘으로 실행하거나<br>
+      <code>open -a SpotDiff</code>
+    </p>
+  </header>
+
+  <section>
+    <img class="screenshot" src="assets/screenshot.jpg" alt="SpotDiff 게임 화면 — 원본(A)과 바뀐 사진(B)이 나란히 있고, 찾은 차이 3곳에 초록 원이 표시됨">
+    <p class="caption">A와 B를 비교해 다른 곳을 클릭하세요. 찾은 곳은 초록 원으로 표시됩니다.</p>
+  </section>
+
+  <section>
+    <h2>다섯 가지 차이</h2>
+    <p class="section-sub">사진마다 섞어서 만들기 때문에 매번 새로운 퍼즐이 됩니다.</p>
+    <div class="kinds">
+      <span class="kind">사라짐</span>
+      <span class="kind">색 변경</span>
+      <span class="kind">위치 이동</span>
+      <span class="kind">좌우반전</span>
+      <span class="kind">크기 변경</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>어떻게 동작하나요</h2>
+    <p class="section-sub">사진 1장 → 퍼즐 1판, 몇 초면 끝납니다.</p>
+    <div class="features">
+      <div class="feature">
+        <h3>1. 눈에 띄는 곳 찾기</h3>
+        <p>Spectral Residual 저장성 맵으로 사람 눈이 먼저 가는 영역을 찾고,
+        그 지점을 프롬프트 삼아 물체 단위 영역을 잘라냅니다.</p>
+      </div>
+      <div class="feature">
+        <h3>2. 자연스럽게 바꾸기</h3>
+        <p>지운 자리는 주변 질감을 이어 붙이는 패치 합성(Exemplar · 멀티스케일 PatchMatch)으로 채우고,
+        색 변경은 밝기·질감을 유지한 채 색조만 돌립니다.</p>
+      </div>
+      <div class="feature">
+        <h3>3. 공정한 퍼즐</h3>
+        <p>차이가 한쪽에 몰리지 않게 화면 전체에 흩어 배치하고,
+        너무 미묘한 변화는 자동으로 다른 후보로 바꿉니다.</p>
+      </div>
+      <div class="feature">
+        <h3>사람은 그대로</h3>
+        <p>얼굴과 몸 전체를 인식해 가족 얼굴이 기괴하게 바뀌는 일이 없습니다.
+        옷 주변·배경·소품만 바뀝니다.</p>
+      </div>
+      <div class="feature">
+        <h3>사진은 Mac 밖으로 나가지 않아요</h3>
+        <p>App Sandbox를 켜고 네트워크 권한을 아예 주지 않았습니다.
+        모든 처리는 이 Mac 안에서만 이루어집니다.</p>
+      </div>
+      <div class="feature">
+        <h3>게임 기능</h3>
+        <p>차이 개수(3~10개) · 유형 선택, 힌트, 정답 보기, 타이머, 실수 카운트.
+        원본·변경본·정답 좌표를 내보내 인쇄용 퍼즐로도 쓸 수 있습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    무료 · 개인 서명 빌드(공증 없음)로 배포됩니다. macOS 14 Sonoma 이상, Apple Silicon · Intel 유니버설.<br>
+    설치 시 Gatekeeper 경고가 뜨지 않도록 Cask의 postflight 스크립트가 자동으로 처리합니다.<br>
+    <a href="https://github.com/bemoregt/spotdiff">GitHub</a> ·
+    <a href="https://github.com/bemoregt/spotdiff/releases">다운로드</a> ·
+    <a href="https://github.com/bemoregt/homebrew-tap">Homebrew Tap</a>
+  </footer>
+</div>
+
+<script>
+function copyCmd(e) {
+  const text = document.getElementById('cmd').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = e.target;
+    const original = btn.textContent;
+    btn.textContent = '복사됨!';
+    setTimeout(() => { btn.textContent = original; }, 1500);
+  });
+}
+</script>
+
+</body>
+</html>
